@@ -4,9 +4,9 @@ const app=express();
 const client=new Client({
  host:process.env.DATABASE_HOST,
  port:process.env.DATABASE_PORT,
- user:'postgres',
- password:'password',
- database:'appdb'
+ user:process.env.DATABASE_USER,
+ password:process.env.DATABASE_PASSWORD,
+ database:process.env.DATABASE_NAME
 });
 client.connect().catch(console.error);
 app.get('/health',(req,res)=>res.status(500).send("NOT OK"));

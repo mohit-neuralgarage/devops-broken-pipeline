@@ -15,14 +15,40 @@ spec:
       containers:
       - name: app
         image: broken-app:latest
-        command: ["node","index.js"]
+        imagePullPolicy: Never
+        command: ["node","server.js"]
         env:
+        - name: DATABASE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: DATABASE_HOST
+        - name: DATABASE_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: DATABASE_PORT
+        - name: DATABASE_USER
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: DATABASE_USER
+        - name: DATABASE_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: DATABASE_NAME
+        - name: DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: DATABASE_PASSWORD
         - name: JWT_SECRET
           valueFrom:
             secretKeyRef:
               name: app-secret
-              key: jwt
+              key: JWT_SECRET
         livenessProbe:
           httpGet:
-            path: /live
+            path: /
             port: 3000

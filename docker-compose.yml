@@ -1,12 +1,15 @@
 version: '3.9'
 services:
   app:
-    build: ./backend
+    build: ./app
     ports:
       - "3000:3000"
     environment:
-      DATABASE_HOST: dbserver
-      DATABASE_PORT: 5433
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: password
+      DATABASE_NAME: appdb
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
       - db
@@ -24,3 +27,5 @@ services:
       - "80:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - app
