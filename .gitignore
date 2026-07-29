@@ -1,0 +1,14 @@
+node_modules/
+npm-debug.log*
+
+# Secrets - never commit. Use .env.example as the template.
+.env
+.env.*
+!.env.example
+
+*.log
+coverage/
+.DS_Store
+
+# Local verification helper, not part of the deliverable
+validate.py

@@ -1,6 +1,18 @@
 {
-  "name":"broken-app",
-  "version":"1.0.0",
-  "scripts":{"start":"node server.js"},
-  "dependencies":{"express":"^4.19.2","pg":"^8.11.5"}
+  "name": "broken-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "engines": {
+    "node": ">=20 <21"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "4.22.2",
+    "helmet": "8.3.0",
+    "pg": "8.22.0"
+  }
 }

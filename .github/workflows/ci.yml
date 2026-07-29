@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege by default; jobs opt into more only if they need it.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned by commit SHA, not tag. Tags are mutable and a
+      # hijacked tag is a direct path into the build.
+      - name: Checkout
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Set up Node
+        uses: actions/setup-node@1e60f620b9541d16bece96c5465dc8ee9832be0b # v4.0.3
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Test
+        working-directory: app
+        run: npm test --if-present
+
+      - name: Build image
+        run: docker build -t broken-app:${{ github.sha }} ./app
+
+      - name: Scan image for vulnerabilities
+        uses: aquasecurity/trivy-action@6c175e9c4083a92bbca2f9724c8a5e33bc2d97a5 # 0.30.0
+        with:
+          image-ref: broken-app:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # This is the step that would have caught nearly every original bug,
+      # because they only surface at build or run time.
+      - name: Smoke test full stack
+        env:
+          POSTGRES_USER: appuser
+          POSTGRES_PASSWORD: ${{ secrets.CI_PG_PASSWORD }}
+          POSTGRES_DB: appdb
+          JWT_SECRET: ${{ secrets.CI_JWT_SECRET }}
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost/ready; then
+              echo "stack is ready"
+              curl -fsS http://localhost/
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "stack failed to become ready" >&2
+          docker compose ps
+          docker compose logs
+          exit 1
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
